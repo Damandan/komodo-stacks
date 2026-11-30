@@ -4,6 +4,25 @@ name = "Optimus"
 enabled = true
 send_mem_alerts = false
 
+[[procedure]]
+name = "Pull and deploy"
+config.schedule = "0 0 14 0 * 0 *"
+config.schedule_format = "Cron"
+
+[[procedure.config.stage]]
+name = "Pull images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Deploy new images"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
+]
+
 ##
 
 [[procedure]]
