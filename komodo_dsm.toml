@@ -6,7 +6,7 @@ send_mem_alerts = false
 
 [[procedure]]
 name = "Pull and deploy"
-config.schedule = "0 0 14 0 * 0 *"
+config.schedule = "0 0 14 * * *"
 config.schedule_format = "Cron"
 
 [[procedure.config.stage]]
