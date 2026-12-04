@@ -103,6 +103,8 @@ services:
     privileged: true
     shm_size: "640M"
     networks: [syno-proxy]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - 8971:8971
       - 5000:5000
@@ -142,6 +144,18 @@ services:
       FRIGATE_CAM_PASSWORD: ${FRIGATE_CAM_PASSWORD}
       LIBVA_DRIVER_NAME: i965
       TZ: Europe/Amsterdam
+
+  reostream:
+    image: ghcr.io/volttech21/reostream:latest
+    container_name: reostream
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${REOSTREAM_DATA_PATH}:/data
+    environment:
+      REOSTREAM_CONTROL_PASSWORD: ${REOSTREAM_CONTROL_PASSWORD}
+      REOSTREAM_RTSP_USERNAME: ${REOSTREAM_RTSP_USERNAME}
+      REOSTREAM_RTSP_PASSWORD: ${REOSTREAM_RTSP_PASSWORD}
 
   matter-server:
     image: ghcr.io/home-assistant-libs/python-matter-server:stable
