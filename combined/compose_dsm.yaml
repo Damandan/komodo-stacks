@@ -117,6 +117,9 @@ services:
       - ${FRIGATE_MEDIA}:/media/frigate
       - ${FRIGATE_MODEL_CACHE_PATH}:/config/model_cache
       - ${FRIGATE_LABELMAP_COCO17}:/config/labelmap/labels-coco17.txt
+      - ${FRIGATE_EDGETPU_PLUGIN_PATH}:/opt/frigate/frigate/detectors/plugins/edgetpu_tfl.py:ro
+      - ${FRIGATE_YOLO9_MODEL_PATH}:/config/model_cache/yolov9-s-relu6-sl22_320_int8_edgetpu.tflite:ro
+      - ${FRIGATE_YOLO9_LABELMAP_PATH}:/config/labelmap/labels-coco17plus1.txt:ro
       - type: tmpfs
         target: /tmp/cache
         tmpfs:
