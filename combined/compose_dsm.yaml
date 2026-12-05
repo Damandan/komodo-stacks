@@ -210,11 +210,11 @@ services:
         limits:
           memory: 2G
     healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 --silent"]
+      test: ["CMD-SHELL", "printf '[client]\\nuser=root\\npassword=%s\\n' \"$${MARIADB_ROOT_PASSWORD}\" | mariadb-admin --defaults-extra-file=/dev/stdin --protocol=tcp -h 127.0.0.1 status >/dev/null"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 3m
 
   traefik:
     image: traefik:v3.6.15
@@ -416,7 +416,6 @@ services:
       PGID: ${USERMAP_GID}
       UMASK: "002"
     volumes:
-      - radarr_config:/config
       - ${DANNY_MOVIES_PATH}:/movies
       - ${DANNY_DOWNLOADS_COMPLETED_PATH}:/downloads
     ports:
