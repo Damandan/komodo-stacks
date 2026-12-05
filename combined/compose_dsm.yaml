@@ -416,6 +416,7 @@ services:
       PGID: ${USERMAP_GID}
       UMASK: "002"
     volumes:
+      - radarr_config:/config
       - ${DANNY_MOVIES_PATH}:/movies
       - ${DANNY_DOWNLOADS_COMPLETED_PATH}:/downloads
     ports:
