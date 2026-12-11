@@ -4,24 +4,48 @@ name = "Optimus"
 enabled = true
 send_mem_alerts = false
 
-[[procedure]]
-name = "Pull and deploy"
-config.schedule = "0 0 14 * * *"
-config.schedule_format = "Cron"
+##
 
-[[procedure.config.stage]]
-name = "Pull images"
-enabled = true
-executions = [
-  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
+[[stack]]
+name = "combined-containers"
+description = "Danny's docker stack"
+tags = [
+  "downloads",
+  "home-automation",
+  "movies",
+  "series",
+  "proxy",
+  "media",
+  "database",
+  "jellyfin"
 ]
+[stack.config]
+server = "Optimus"
+poll_for_updates = true
+auto_update = true
+auto_update_all_services = true
+linked_repo = "Damandan"
+run_directory = "combined"
+file_paths = ["compose_dsm.yaml"]
 
-[[procedure.config.stage]]
-name = "Deploy new images"
-enabled = true
-executions = [
-  { execution.type = "DeployStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
-]
+##
+
+[[build]]
+name = "traefik-router-cert-sync"
+[build.config]
+builder = "Optimus"
+linked_repo = "Damandan"
+build_path = "combined/router-cert-sync"
+
+##
+
+[[repo]]
+name = "Damandan"
+[repo.config]
+server = "Optimus"
+builder = "Optimus"
+git_account = "Damandan"
+repo = "Damandan/komodo-stacks"
 
 ##
 
@@ -41,6 +65,20 @@ executions = [
 ##
 
 [[procedure]]
+name = "Daily Restarts"
+config.schedule = "0 0 18 * * *"
+config.schedule_format = "Cron"
+
+[[procedure.config.stage]]
+name = "Restart containers"
+enabled = true
+executions = [
+  { execution.type = "RestartContainer", execution.params.server = "Optimus", execution.params.container = "frigate", enabled = true }
+]
+
+##
+
+[[procedure]]
 name = "Global Auto Update"
 description = "Pulls and auto updates Stacks and Deployments using 'poll_for_updates' or 'auto_update'."
 tags = ["system"]
@@ -51,6 +89,27 @@ name = "Stage 1"
 enabled = true
 executions = [
   { execution.type = "GlobalAutoUpdate", execution.params.skip_auto_update = false, enabled = true }
+]
+
+##
+
+[[procedure]]
+name = "Pull and deploy"
+config.schedule = "0 0 14 * * *"
+config.schedule_format = "Cron"
+
+[[procedure.config.stage]]
+name = "Pull images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Deploy new images"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
 ]
 
 ##
@@ -76,24 +135,7 @@ name = "Optimus"
 type = "Server"
 params.servers = ["Optimus"]
 
-[[repo]]
-name = "Damandan"
-[repo.config]
-server = "Optimus"
-builder = "Optimus"
-repo = "Damandan/komodo-stacks"
-
-[[procedure]]
-name = "Daily Restarts"
-config.schedule = "0 0 18 * * *"
-config.schedule_format = "Cron"
-
-[[procedure.config.stage]]
-name = "Restart containers"
-enabled = true
-executions = [
-  { execution.type = "RestartContainer", execution.params.server = "Optimus", execution.params.container = "frigate", enabled = true }
-]
+##
 
 [[resource_sync]]
 name = "Damandan"
@@ -102,32 +144,3 @@ linked_repo = "Damandan"
 resource_path = ["komodo_dsm.toml"]
 managed = true
 delete = true
-
-[[build]]
-name = "traefik-router-cert-sync"
-[build.config]
-builder = "Optimus"
-linked_repo = "Damandan"
-build_path = "combined/router-cert-sync"
-
-[[stack]]
-name = "combined-containers"
-description = "Danny's docker stack"
-tags = [
-  "downloads",
-  "home-automation",
-  "movies",
-  "series",
-  "proxy",
-  "media",
-  "database",
-  "jellyfin"
-]
-[stack.config]
-server = "Optimus"
-poll_for_updates = true
-auto_update = true
-auto_update_all_services = true
-linked_repo = "Damandan"
-run_directory = "combined"
-file_paths = ["compose_dsm.yaml"]
