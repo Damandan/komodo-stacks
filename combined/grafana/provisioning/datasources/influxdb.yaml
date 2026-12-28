@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB Home Assistant
+    uid: influxdb_homeassistant
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    editable: false
+    jsonData:
+      version: Flux
+      organization: damandan
+      defaultBucket: homeassistant
+      httpMode: POST
+    secureJsonData:
+      token: ${INFLUXDB_ADMIN_TOKEN}
