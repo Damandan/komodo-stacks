@@ -526,6 +526,36 @@ services:
       retries: 10
       start_period: 30s
 
+  influxdb-mcp:
+    image: ghcr.io/gst84/influxdb2-mcp:latest
+    container_name: influxdb-mcp
+    restart: unless-stopped
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    networks: [syno-mariadb]
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      PORT: "8787"
+      ADMIN_PASSWORD: ${INFLUXDB_MCP_ADMIN_PASSWORD}
+      MCP_API_KEY: ${INFLUXDB_MCP_API_KEY}
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_ORG: ${INFLUXDB_ORG}
+      INFLUX_TOKEN: ${INFLUXDB_MCP_READ_TOKEN}
+      INFLUX_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUX_ALLOW_WRITE: "false"
+      INFLUX_MAX_ROWS: "1000"
+    volumes:
+      - influxdb_mcp_data:/data
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
   grafana:
     image: grafana/grafana:12.3.1
     container_name: grafana
@@ -554,7 +584,6 @@ services:
       GF_DATABASE_NAME: grafana
       GF_DATABASE_USER: grafana
       GF_DATABASE_PASSWORD: ${GRAFANA_DB_PASSWORD}
-      GF_PLUGINS_PREINSTALL: grafana-influxdb-datasource
       TZ: Europe/Amsterdam
     volumes:
       - grafana_data:/var/lib/grafana
@@ -569,6 +598,39 @@ services:
       timeout: 10s
       retries: 10
       start_period: 30s
+
+  grafana-mcp:
+    image: grafana/mcp-grafana:latest
+    container_name: grafana-mcp
+    restart: unless-stopped
+    depends_on:
+      grafana:
+        condition: service_healthy
+    networks: [syno-mariadb]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_SERVICE_ACCOUNT_TOKEN: ${GRAFANA_MCP_SERVICE_ACCOUNT_TOKEN}
+      MCP_GRAFANA_SERVER_TOKEN: ${GRAFANA_MCP_SERVER_TOKEN}
+      GRAFANA_LOG_TOOL_CALLS: "true"
+      GRAFANA_USAGE_STATS: "disabled"
+    command:
+      - "-t"
+      - "streamable-http"
+      - "--address"
+      - "0.0.0.0:8000"
+      - "--disable-write"
+      - "--enable-query"
+      - "--enabled-tools"
+      - "search,dashboard,datasource,influxdb"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
 networks:
   syno-proxy:
@@ -609,6 +671,7 @@ volumes:
   mosquitto_log:
   influxdb_data:
   influxdb_config:
+  influxdb_mcp_data:
   grafana_data:
   config:
     driver: local
