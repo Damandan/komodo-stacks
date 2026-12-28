@@ -624,6 +624,8 @@ services:
       - "--enable-query"
       - "--enabled-tools"
       - "search,dashboard,datasource,influxdb"
+      - "--allowed-hosts"
+      - "127.0.0.1:8001,localhost:8001"
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
