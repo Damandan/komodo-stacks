@@ -584,6 +584,7 @@ services:
       GF_DATABASE_NAME: grafana
       GF_DATABASE_USER: grafana
       GF_DATABASE_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      INFLUXDB_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
       TZ: Europe/Amsterdam
     volumes:
       - grafana_data:/var/lib/grafana
@@ -682,4 +683,4 @@ volumes:
   open-webui:
   data:
   media:
-  pgdata:  
+  pgdata:
