@@ -685,6 +685,9 @@ services:
       - "127.0.0.1:8003:8080"
     volumes:
       - ./nginx-mcp.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      # Bump when nginx-mcp.conf changes so a deploy recreates the container
+      NGINX_MCP_CONFIG_REVISION: "2"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.komodo-mcp-public.rule=Host(`komodo.damandan.nl`) && (PathPrefix(`/mcp`) || PathPrefix(`/authorize`) || PathPrefix(`/token`) || PathPrefix(`/register`) || PathPrefix(`/revoke`) || PathPrefix(`/.well-known`))"
