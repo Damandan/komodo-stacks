@@ -656,20 +656,6 @@ services:
       MCP_ALLOWED_HOSTS: ${KOMODO_MCP_ALLOWED_HOSTS}
       MCP_TRUST_PROXY: ${KOMODO_MCP_TRUST_PROXY}
       MCP_CORS_ORIGIN: "*"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.komodo-mcp.rule=Host(`komodo.damandan.nl`) && PathPrefix(`/mcp`)"
-      - "traefik.http.routers.komodo-mcp.entrypoints=websecure"
-      - "traefik.http.routers.komodo-mcp.tls=true"
-      - "traefik.http.routers.komodo-mcp.service=komodo-mcp"
-      - "traefik.http.routers.komodo-mcp.priority=1000"
-      - "traefik.http.services.komodo-mcp.loadbalancer.server.port=8000"
-      - "traefik.http.routers.komodo-mcp-auth.rule=Host(`komodo.damandan.nl`) && (Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/revoke`) || PathPrefix(`/.well-known`) || PathPrefix(`/mcp/.well-known`))"
-      - "traefik.http.routers.komodo-mcp-auth.entrypoints=websecure"
-      - "traefik.http.routers.komodo-mcp-auth.tls=true"
-      - "traefik.http.routers.komodo-mcp-auth.service=komodo-mcp"
-      - "traefik.http.routers.komodo-mcp-auth.priority=1100"
-      - "traefik.http.routers.komodo-mcp-auth.priority=1100"
     deploy:
       resources:
         limits:
@@ -686,6 +672,27 @@ services:
       timeout: 10s
       retries: 5
       start_period: 20s
+
+  komodo-mcp-proxy:
+    image: nginx:1.27-alpine
+    container_name: komodo-mcp-proxy
+    restart: unless-stopped
+    depends_on:
+      komodo-mcp:
+        condition: service_healthy
+    networks: [syno-proxy]
+    ports:
+      - "127.0.0.1:8003:8080"
+    volumes:
+      - ./nginx-mcp.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.komodo-mcp-public.rule=Host(`komodo.damandan.nl`) && (PathPrefix(`/mcp`) || Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/revoke`) || PathPrefix(`/.well-known`))"
+      - "traefik.http.routers.komodo-mcp-public.entrypoints=websecure"
+      - "traefik.http.routers.komodo-mcp-public.tls=true"
+      - "traefik.http.routers.komodo-mcp-public.service=komodo-mcp-public"
+      - "traefik.http.routers.komodo-mcp-public.priority=1100"
+      - "traefik.http.services.komodo-mcp-public.loadbalancer.server.port=8080"
 
 networks:
   syno-proxy:
