@@ -649,7 +649,7 @@ services:
       MCP_BIND_HOST: ${KOMODO_MCP_BIND_HOST}
       MCP_BASE_URL: ${KOMODO_MCP_BASE_URL}
       MCP_AUTH_ENABLED: ${KOMODO_MCP_AUTH_ENABLED}
-      MCP_ALLOWED_HOSTS: "127.0.0.1,localhost"
+      MCP_ALLOWED_HOSTS: ${KOMODO_MCP_ALLOWED_HOSTS}
       MCP_CORS_ORIGIN: "*"
     deploy:
       resources:
