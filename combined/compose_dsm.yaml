@@ -654,6 +654,7 @@ services:
       MCP_BASE_URL: ${KOMODO_MCP_BASE_URL}
       MCP_AUTH_ENABLED: ${KOMODO_MCP_AUTH_ENABLED}
       MCP_ALLOWED_HOSTS: ${KOMODO_MCP_ALLOWED_HOSTS}
+      MCP_TRUST_PROXY: ${KOMODO_MCP_TRUST_PROXY}
       MCP_CORS_ORIGIN: "*"
     labels:
       - "traefik.enable=true"
@@ -662,12 +663,10 @@ services:
       - "traefik.http.routers.komodo-mcp.tls=true"
       - "traefik.http.routers.komodo-mcp.service=komodo-mcp"
       - "traefik.http.services.komodo-mcp.loadbalancer.server.port=8000"
-      - "traefik.http.routers.komodo-mcp-auth.rule=Host(`komodo.damandan.nl`) && (PathPrefix(`/mcp/authorize`) || PathPrefix(`/mcp/token`) || PathPrefix(`/mcp/register`) || PathPrefix(`/mcp/revoke`) || PathPrefix(`/mcp/.well-known`))"
+      - "traefik.http.routers.komodo-mcp-auth.rule=Host(`komodo.damandan.nl`) && (Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/revoke`) || PathPrefix(`/.well-known`))"
       - "traefik.http.routers.komodo-mcp-auth.entrypoints=websecure"
       - "traefik.http.routers.komodo-mcp-auth.tls=true"
       - "traefik.http.routers.komodo-mcp-auth.service=komodo-mcp"
-      - "traefik.http.routers.komodo-mcp-auth.middlewares=komodo-mcp-strip-prefix"
-      - "traefik.http.middlewares.komodo-mcp-strip-prefix.stripPrefix.prefixes=/mcp"
     deploy:
       resources:
         limits:
