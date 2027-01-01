@@ -65,6 +65,27 @@ executions = [
 ##
 
 [[procedure]]
+name = "Commit-resources-to-Git"
+config.webhook_enabled = false
+config.schedule_enabled = false
+
+[[procedure.config.stage]]
+name = "Write resources to komodo_dsm.toml and push"
+enabled = true
+executions = [
+  { execution.type = "CommitSync", execution.params.sync = "Damandan", enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull repository"
+enabled = true
+executions = [
+  { execution.type = "PullRepo", execution.params.repo = "Damandan", enabled = true }
+]
+
+##
+
+[[procedure]]
 name = "Daily Restarts"
 config.schedule = "0 0 18 * * *"
 config.schedule_format = "Cron"
