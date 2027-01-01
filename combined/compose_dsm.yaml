@@ -662,11 +662,14 @@ services:
       - "traefik.http.routers.komodo-mcp.entrypoints=websecure"
       - "traefik.http.routers.komodo-mcp.tls=true"
       - "traefik.http.routers.komodo-mcp.service=komodo-mcp"
+      - "traefik.http.routers.komodo-mcp.priority=1000"
       - "traefik.http.services.komodo-mcp.loadbalancer.server.port=8000"
-      - "traefik.http.routers.komodo-mcp-auth.rule=Host(`komodo.damandan.nl`) && (Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/revoke`) || PathPrefix(`/.well-known`))"
+      - "traefik.http.routers.komodo-mcp-auth.rule=Host(`komodo.damandan.nl`) && (Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/revoke`) || PathPrefix(`/.well-known`) || PathPrefix(`/mcp/.well-known`))"
       - "traefik.http.routers.komodo-mcp-auth.entrypoints=websecure"
       - "traefik.http.routers.komodo-mcp-auth.tls=true"
       - "traefik.http.routers.komodo-mcp-auth.service=komodo-mcp"
+      - "traefik.http.routers.komodo-mcp-auth.priority=1100"
+      - "traefik.http.routers.komodo-mcp-auth.priority=1100"
     deploy:
       resources:
         limits:
