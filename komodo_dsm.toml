@@ -99,10 +99,45 @@ config.schedule = "0 0 14 * * *"
 config.schedule_format = "Cron"
 
 [[procedure.config.stage]]
-name = "Pull images"
+name = "Pull core and database images"
 enabled = true
 executions = [
-  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = [], enabled = true }
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["db", "redis", "influxdb", "mosquitto"], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull media images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["jellyfin", "radarr-danny", "sonarr-danny", "sabnzbd", "bazarr-danny"], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull Home Assistant and automation images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["homeassistant", "matter-server", "frigate", "transip-dyndns"], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull observability and MCP images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["grafana", "grafana-mcp", "influxdb-mcp", "komodo-mcp"], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull document and utility images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["paperless", "adminer", "reostream", "spotweb", "modbus-proxy"], enabled = true }
+]
+
+[[procedure.config.stage]]
+name = "Pull network and sync images"
+enabled = true
+executions = [
+  { execution.type = "PullStack", execution.params.stack = "combined-containers", execution.params.services = ["traefik", "traefik-router-cert-sync"], enabled = true }
 ]
 
 [[procedure.config.stage]]
